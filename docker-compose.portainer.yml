@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # Base de données InfluxDB
+  influxdb:
+    image: influxdb:2.7-alpine
+    container_name: Saturne-InfluxDB
+    restart: unless-stopped
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_INIT_USERNAME}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_INIT_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_INIT_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_INIT_BUCKET}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_INIT_ADMIN_TOKEN}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    networks:
+      cosmos.corp:
+        ipv4_address: 192.168.2.205
+
+# Accès au socket docker
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy
+    container_name: Saturne-socket-proxy
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      - CONTAINERS=1
+      - STATS=1
+      - VERSION=1
+      - INFO=1
+    networks:
+      cosmos.corp:
+        ipv4_address: 192.168.2.204
+
+# Backend Express.js
+  backend:
+    image: saturne-backend:V1
+    container_name: Saturne-backend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - HOST=0.0.0.0
+      - INFLUXDB_URL=http://192.168.2.205:8086
+      - INFLUXDB_TOKEN=${INFLUXDB_INIT_ADMIN_TOKEN}
+      - DOCKER_API_URL=http://192.168.2.204:2375
+    depends_on:
+      - influxdb
+      - docker-socket-proxy
+    networks:
+      cosmos.corp:
+        ipv4_address: 192.168.2.206
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend Next.js
+  frontend:
+    image: saturne-frontend:V1
+    container_name: Saturne-frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - backend
+    networks:
+      cosmos.corp:
+        ipv4_address: 192.168.2.207
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://192.168.2.207"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  influxdb_data:
+    driver: local
+  influxdb_config:
+    driver: local
+
+networks:
+  cosmos.corp:
+    external: true
+    name: cosmos.corp

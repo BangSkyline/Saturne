@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Base de données InfluxDB pour le développement
+  influxdb-dev:
+    image: influxdb:2.7-alpine
+    container_name: docker-monitor-influxdb-dev
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=admin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=adminpassword
+      - DOCKER_INFLUXDB_INIT_ORG=docker-monitor
+      - DOCKER_INFLUXDB_INIT_BUCKET=docker-metrics
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=docker-monitor-token
+    volumes:
+      - influxdb_dev_data:/var/lib/influxdb2
+      - influxdb_dev_config:/etc/influxdb2
+    networks:
+      - docker-monitor-dev-network
+
+volumes:
+  influxdb_dev_data:
+    driver: local
+  influxdb_dev_config:
+    driver: local
+
+networks:
+  docker-monitor-dev-network:
+    driver: bridge
+
