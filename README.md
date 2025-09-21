@@ -104,9 +104,9 @@ L'application Docker Monitor suit une architecture microservices moderne avec s�
 
 ---
 
-### 🛗 Stack :
+# 🛗 Stack :
 
-#### 🎨 Frontend (Next.js + TypeScript)
+## 🎨 Frontend (Next.js + TypeScript)
 
 Le frontend est développé avec Next.js App Router et TypeScript, offrant une expérience utilisateur moderne et performante.
 
@@ -122,7 +122,7 @@ Le frontend est développé avec Next.js App Router et TypeScript, offrant une e
 - `SystemStats` : Vue d'ensemble des statistiques système globales
 - `useWebSocket` : Hook personnalisé pour la gestion des connexions WebSocket
 
-#### ⚙️ Backend (Express.js + TypeScript)
+## ⚙️ Backend (Express.js + TypeScript)
 
 Le backend Express.js sert d'intermédiaire entre l'API Docker Engine et le frontend, tout en gérant la persistance des données dans InfluxDB. Il expose une API REST complète et maintient des connexions WebSocket pour les mises à jour en temps réel.
 
@@ -139,7 +139,7 @@ Le backend Express.js sert d'intermédiaire entre l'API Docker Engine et le fron
 - `ws.ts` : Serveur WebSocket pour les communications temps réel
 - `server.ts` : Serveur Express principal avec routes API
 
-#### 📊 Base de Données (InfluxDB)
+## 📊 Base de Données (InfluxDB)
 
 InfluxDB est utilisée comme base de données time-series pour stocker l'historique des métriques. Cette solution est optimisée pour les données temporelles et offre des performances excellentes pour les requêtes d'agrégation.
 
@@ -149,7 +149,7 @@ InfluxDB est utilisée comme base de données time-series pour stocker l'histori
 - **Rétention configurable** : Gestion automatique de la durée de vie des données
 - **Requêtes Flux** : Langage de requête puissant pour l'analyse des données
 
-#### 🧱 Socket Proxy (firewall applicatif)
+## 🧱 Socket Proxy (firewall applicatif)
 
 Pour permettre au backend Express.js de récupérer des métriques Docker (CPU, RAM, réseau, état des conteneurs) sans monter directement /var/run/docker.sock dans le container, ce qui est trop risqué.
 Le proxy joue le rôle d’intermédiaire sécurisé entre le backend et le Docker Engine.
@@ -157,14 +157,14 @@ Le proxy joue le rôle d’intermédiaire sécurisé entre le backend et le Dock
 - **Sécurité** : Le socket Docker brut (/var/run/docker.sock) donne accès root complet au moteur Docker → extrêmement dangereux si exposé.
 - **Avec docker-socket-proxy** : Chaque famille d’endpoint doit être explicitement activée (CONTAINERS=1, STATS=1, etc.). **Tout ce qui n’est pas activé est bloqué. Le proxy est un firewall applicatif pour l’API Docker.**
 
-##### 📡 Endpoints accessibles via proxy :
+### 📡 Endpoints accessibles via proxy :
 
 /containers/json?all=true → liste des conteneurs
 /containers/{id}/stats?stream=false → stats CPU/RAM/réseau d’un conteneur
 /info → infos globales (nombre total de conteneurs, running, stopped)
 /version → version du Docker Engine
 
-##### ✅ Avantages :
+### ✅ Avantages :
 
 - **Plus besoin de monter /var/run/docker.sock en direct dans le backend.**
 - **Autorisations granulaires → seul ce dont tu as besoin est exposé.**
@@ -172,7 +172,7 @@ Le proxy joue le rôle d’intermédiaire sécurisé entre le backend et le Dock
 
 ---
 
-### 🔁 Flux de Données
+## 🔁 Flux de Données
 
 1. **Collecte** : Le backend interroge l'API Docker Engine via le socket Unix
 2. **Traitement** : Les données brutes sont transformées en métriques structurées
@@ -180,7 +180,7 @@ Le proxy joue le rôle d’intermédiaire sécurisé entre le backend et le Dock
 4. **Diffusion** : Les données sont envoyées aux clients via WebSocket
 5. **Affichage** : Le frontend met à jour l'interface utilisateur en temps réel
 
-#### 🪪🔐 Sécurité et Performance
+## 🪪🔐 Sécurité et Performance
 
 L'architecture intègre plusieurs mesures de sécurité et d'optimisation :
 
