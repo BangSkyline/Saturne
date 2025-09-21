@@ -66,7 +66,7 @@ TypeScript pour la sécurité des types, Tailwind CSS pour un design responsive 
 ## 🏗️ Architecture
 
 ### Vue d'ensemble de l'architecture
-
+- ** à utiliser avec un RÉSEAU MACVLAN**
 L'application Docker Monitor suit une architecture microservices moderne avec séparation claire des responsabilités. Cette approche garantit la scalabilité, la maintenabilité et la robustesse de la solution.
 
 ```
