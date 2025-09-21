@@ -66,7 +66,7 @@ TypeScript pour la sécurité des types, Tailwind CSS pour un design responsive 
 ## 🏗️ Architecture
 
 ### Vue d'ensemble de l'architecture
-- ** à utiliser avec un RÉSEAU MACVLAN**
+
 L'application Docker Monitor suit une architecture microservices moderne avec séparation claire des responsabilités. Cette approche garantit la scalabilité, la maintenabilité et la robustesse de la solution.
 
 ```
@@ -208,13 +208,16 @@ L'architecture intègre plusieurs mesures de sécurité et d'optimisation :
 
 ### Installation Rapide (Recommandée)
 
-La méthode la plus simple pour démarrer Docker Monitor est d'utiliser Docker Compose/Portainer :
+La méthode la plus simple pour démarrer Docker Monitor est d'utiliser Docker Compose/Portainer avec un réseau Docker MacVLAN (à créer) :
 
 ```bash
 # 1. Cloner le repository
 # 2. Céer un réseau docke MacVlan (cosmos.corp dans le compose portainer
 # 2. Choisir le compose à executer (dev, ou spécial via portainer)
 ```
+### ⚠️ ATTENTION
+=> Le compose .dev n'installe que la base de donnée, l'app est à démarrer avec npm pour un environnemet de dev
+=> Le compose .portainer installe la totalité des conteneurs (clé en main) à condition d'avoir créer le réseau MACVLAN (ici nommé cosmos.corp) ou d'avoir modifier le compose. ATTENTION à bien inclure le fichier caché .env au déploiement du stack.
 
 L'application sera accessible sur navigateur à :
 - **Frontend** : http://IP:3000
