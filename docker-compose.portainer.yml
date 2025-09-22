@@ -38,7 +38,7 @@ services:
 
 # Backend Express.js
   backend:
-    image: saturne-backend:V1
+    image: saturne-backend:latest
     container_name: Saturne-backend
     restart: unless-stopped
     environment:
@@ -63,7 +63,7 @@ services:
 
   # Frontend Next.js
   frontend:
-    image: saturne-frontend:V1
+    image: saturne-frontend:latest
     container_name: Saturne-frontend
     restart: unless-stopped
     environment:
